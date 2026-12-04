@@ -6,6 +6,7 @@
 using namespace std;
 int main()
 {
+    //本代码使用了AI生成
     SetConsoleOutputCP(65001);
     cout << "正在检测运行环境，请稍候..." << endl;
     cout << "------------------------------" << endl;
