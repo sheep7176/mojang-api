@@ -1,3 +1,7 @@
+# Copyright (c) 2026 sheep7176
+# SPDX-License-Identifier: MIT
+# This project is licensed under the MIT License (see LICENSE file for details).
+
 import os
 import json
 import base64
