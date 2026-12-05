@@ -3,93 +3,126 @@
 #include <cstdlib>
 #include <iostream>
 #include <windows.h>
-using namespace std;
 int main()
 {
-    //本代码使用了AI生成
+    //本代码部分使用了AI生成
+    std::string log_path = getenv("TEMP") + std::string("\\sheep7176\\mojang-api\\runlog.log");
+    std::ofstream log(log_path, std::ios::app);
+    log << "作者: sheep7176" << std::endl;
     SetConsoleOutputCP(65001);
-    cout << "正在检测运行环境，请稍候..." << endl;
-    cout << "------------------------------" << endl;
+    log <<"------------------------------" << std::endl;
+    log << "程序启动" << std::endl;
+    std::cout << "正在检测运行环境，请稍候..." << std::endl;
+    std::cout << "------------------------------" << std::endl;
     int check_python = system("py --version >nul 2>&1");
+    log << "检测: py 命令 返回值： " << check_python << std::endl;
     if (check_python != 0)
     {
         check_python = system("python --version >nul 2>&1");
+        log << "检测: py 命令失败，尝试检测 python 命令" << std::endl;
     }
     if (check_python != 0)
     {
-        cout << "错误：检测到系统未安装 Python 3.6 或以上版本！" << endl;
-        cout << "是否尝试自动为您安装 Python？(输入 Y/N):";
+        log << "错误：检测到系统未安装 Python 3.6 或以上版本！" << std::endl;
+        std::cout << "错误：检测到系统未安装 Python 3.6 或以上版本！" << std::endl;
+        std::cout << "是否尝试自动为您安装 Python？(输入 Y/N):";
+        log << "询问: 是否尝试自动安装 Python" << std::endl;
         char c1;
-        cin >> c1;
-        cin.ignore();
+        std::cin >> c1;
+        std::cin.ignore();
+        log << "输入: " << c1 << std::endl;
         if (c1 == 'Y' || c1 == 'y')
         {
-            cout << "正在尝试自动安装 Python，请稍候..." << endl;
+            std::cout << "正在尝试自动安装 Python，请稍候..." << std::endl;
             int install_result = system("winget install Python.Python.3.12 --accept-package-agreements --accept-source-agreements");
+            log << "尝试自动安装 Python，返回值: " << install_result << std::endl;
             if (install_result != 0)
             {
-                cout << "自动安装失败，正在为您打开 Python 官网下载页面..." << endl;
+                std::cout << "自动安装失败，正在为您打开 Python 官网下载页面..." << std::endl;
+                log << "错误：自动安装失败，尝试打开 Python 官网下载页面" << std::endl;
                 system("start https://www.python.org/downloads/");
             }
             else
             {
-                cout << "安装成功！由于环境变量刷新延迟，请关闭此窗口并重新运行本程序。" << endl;
+                log << "成功：自动安装 Python 成功" << std::endl;
+                std::cout << "安装成功！由于环境变量刷新延迟，将在输入任意内容后关闭此窗口请重新运行本程序。" << std::endl;
+                int temp;
+                std::cin >> temp;
+                log << "输入: " << temp << std::endl;
+                return 0;
             }
-            cout << "\n按任意键退出..." << endl;
+            std::cout << "\n按任意键退出..." << std::endl;
             system("pause >nul");
             return 0;
         }
         else
         {
-            cout << "已取消。程序退出。" << endl;
-            cout << "\n按任意键退出..." << endl;
+            std::cout << "已取消。程序退出。" << std::endl;
+            log << "已取消。程序退出。" << std::endl;
+            std::cout << "\n按任意键退出..." << std::endl;
             system("pause >nul");
             return 0;
         }
     }
-    string py_cmd = (system("py --version >nul 2>&1") == 0) ? "py" : "python";
-    string check_cmd = py_cmd + " -c \"import requests\" >nul 2>&1";
+    std::string py_cmd = (system("py --version >nul 2>&1") == 0) ? "py" : "python";
+    log << "检测: 使用 " << py_cmd << " 命令" << std::endl;
+    std::cout << "正在检测 requests 库，请稍候..." << std::endl;
+    log << "检测: requests 库" << std::endl;
+    std::string check_cmd = py_cmd + " -c \"import requests\" >nul 2>&1";
+    log << "检测命令: " << check_cmd << std::endl;
     int check_requests = system(check_cmd.c_str());
+    log << "检测: requests 库 返回值： " << check_requests << std::endl;
     if (check_requests != 0)
     {
-        cout << "错误：检测到缺少 requests 库" << endl;
-        cout << "是否安装 requests 库？(输入 Y/N):";
+        log << "错误：检测到缺少 requests 库" << std::endl;
+        std::cout << "错误：检测到缺少 requests 库" << std::endl;
+        log << "询问: 是否安装 requests 库" << std::endl;
+        std::cout << "是否安装 requests 库？(输入 Y/N):";
         char c2;
-        cin >> c2;
-        cin.ignore();
+        std::cin >> c2;
+        std::cin.ignore();
+        log << "输入: " << c2 << std::endl;
         if (c2 == 'Y'||c2 == 'y')
         {
-            string install_cmd = py_cmd + " -m pip install requests -i https://pypi.tuna.tsinghua.edu.cn/simple";
+            log << "尝试安装 requests 库" << std::endl;
+            std::string install_cmd = py_cmd + " -m pip install requests -i https://pypi.tuna.tsinghua.edu.cn/simple";
             system(install_cmd.c_str());
-            cout << "成功：安装结束！" << endl;
-            cout << "------------------------------" << endl;
+            log << "成功：安装 requests 库" << std::endl;
+            std::cout << "成功：安装结束！" << std::endl;
+            std::cout << "------------------------------" << std::endl;
         }
         else
         {
-            cout << "已取消。程序退出。" << endl;
-            cout << "\n按任意键退出..." << endl;
+            log << "已取消。程序退出。" << std::endl;
+            std::cout << "已取消。程序退出。" << std::endl;
+            std::cout << "\n按任意键退出..." << std::endl;
             system("pause >nul");
             return 0;
         }
     }
     else
     {
-        cout << "[提示] 依赖检测通过，准备启动程序..." << endl;
-        cout << "------------------------------" << endl;
+        log << "成功：检测到 requests 库" << std::endl;
+        std::cout << "[提示] 依赖检测通过，准备启动程序..." << std::endl;
+        log << "成功：依赖检测通过，准备启动程序" << std::endl;
+        std::cout << "------------------------------" << std::endl;
     }
-    ifstream f("main.py");
+    std::ifstream f("main.py");
     if (!f.good())
     {
-        cout << "错误：未找到 main.py，请确保该程序与 main.py 放在同一目录下！" << endl;
-        cout << "\n按任意键退出..." << endl;
+        log << "错误：未找到 main.py" << std::endl;
+        std::cout << "错误：未找到 main.py，请确保该程序与 main.py 放在同一目录下！" << std::endl;
+        std::cout << "\n按任意键退出..." << std::endl;
         system("pause >nul");
         return 1;
     }
     f.close();
-    string run_cmd = py_cmd + " main.py";
+    std::string run_cmd = py_cmd + " main.py";
     system(run_cmd.c_str());
-    cout << "\n------------------------------" << endl;
-    cout << "程序运行结束。按任意键关闭窗口..." << endl;
+    std::cout << "本次运行的日志文件存放在" << log_path << "\n由于技术问题日志文件不会自己删除请自己删或者提个issue\n如果你是技术大佬可以帮我实现下喵\n" << std::endl;
+    std::cout << "\n------------------------------" << std::endl;
+    std::cout << "程序运行结束。按任意键关闭窗口..." << std::endl;
     system("pause >nul");
+    log << "程序结束" << std::endl;
     return 0;
 }
