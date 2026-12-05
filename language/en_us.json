@@ -10,8 +10,9 @@
         "qDownloadCAPE": "Download cape file? (y/n): \n",
         "inputError": "Error: Please enter Y or N",
         "getError": "Error: Download failed. Request aborted. Please check your network.",
-        "errorDownloadSKIN": "Error: Failed to download skin image. Retrying...",
-        "errorDownloadCAPE": "Error: Failed to download cape file. Retrying..."
+        "errorDownloadSKIN": "Error: Failed to download skin image. Retrying",
+        "errorDownloadCAPE": "Error: Failed to download cape file. Retrying",
+        "end": "Thank you for using meow\nThe log of this program run has been saved to: {log_path}. Due to technical issues, the log file will not delete itself. Please delete it yourself or submit an issue.\nIf you are a tech expert, please help me implement it meow\n"
     },
     "Get_data": {
         "getError": "Error: Request failed {e}",

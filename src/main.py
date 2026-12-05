@@ -4,46 +4,88 @@ import base64
 import requests
 from datetime import datetime
 
+originalAuthor = "sheep7176"
+author = "sheep7176"        #如果有人想改我的这个程序可以把我的名字改了喵
+
 def Get_language(section_name, language):
     try:
-        with open(os.path.join(os.path.dirname(__file__), "language" ,f"{language}.json"), "r", encoding="utf-8") as language_file:
-            language_temp = json.load(language_file)
-            language = language_temp[section_name]
-            return language
+        with open(os.path.join(os.path.dirname(__file__), "language" ,f"{language}.json"), "r", encoding="utf-8") as Glanguage_file:
+            language_temp = json.load(Glanguage_file)
+            Glanguage = language_temp[section_name]
+            return Glanguage
     except FileNotFoundError:
         print("找不到语言文件\ncan't find language file")
+        log(f"错误: 找不到语言文件: {language}.json")
         return None
     except KeyError:
         if language == "zh_cn":
             print(f"错误:语言文件中缺少'{section_name}'部分,请检查语言文件是否完整。")
+            log(f"错误: 语言文件中缺少'{section_name}'部分 请检查语言文件 路径: ./language/{language}.json")
         else:
             print(f"Error: The '{section_name}' section is missing in the language file, please check if the language file is complete.")
+            log(f"错误: 语言文件中缺少'{section_name}'部分 请检查语言文件 路径: ./language/{language}.json")
         return None
 
+temp = 0
+log_PATH_time = None
+def log_time():
+    global temp
+    global log_PATH_time
+    if temp == 0:
+        log_PATH_time = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        temp += 1
+        return log_PATH_time
+    elif temp != 0:
+        return log_PATH_time
+    
+
+def log(message):
+    try:
+        log_times = log_time()
+        time = datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")[:-3]
+        log_dir = os.path.expandvars(r"%Temp%/sheep7176/mojang-api")
+        os.makedirs(os.path.expandvars(log_dir), exist_ok=True)
+        log_path = os.path.join(log_dir, f"{log_times}.log")
+        with open(log_path, "a", encoding="utf-8") as log_file:
+            log_file.write(f"[{time}] {message}\n")
+            return True
+    except OSError as e:
+        print(f"日志写入失败: {e}")
+        return False
+
 def Get_data(username, usernameurl, outtime, steve, alex, language):
-    language = Get_language("Get_data", language)
-    if language is None:
+    Glanguage = Get_language("Get_data", language)
+    if Glanguage is None:
         return None
+    else:
+        log(f"成功: 加载语言文件: {language}.json 的 Get_data部分")
     try:
         return_data = requests.get(usernameurl , timeout=outtime)
+        log("尝试：获取数据 UUID")
     except requests.RequestException as e:
-        print(language.get("getError").format(e=e))
+        print(Glanguage.get("getError").format(e=e))
+        log(f"错误: 获取数据 UUID 失败 输出：{e}")
         return None
     if return_data.status_code == 200:
+        log("成功: 获取数据 UUID")
         usernamedata = return_data.json()
         uuid = usernamedata.get("id")
         uuidurl = f"https://sessionserver.mojang.com/session/minecraft/profile/{uuid}"
         username = usernamedata.get("name")
+        log(f"成功: 重置了username: {username}")
         try:
+            log("尝试：获取数据 皮肤与披风")
             return_data = requests.get(uuidurl, timeout=outtime)
         except requests.RequestException as e:
-            print(language.get("getError").format(e=e))
+            log(f"错误: 获取数据 皮肤与披风 失败 输出：{e}")
+            print(Glanguage.get("getError").format(e=e))
             return None
         if return_data.status_code == 200:
+            log("成功: 获取数据 皮肤与披风")
             uuiddata = return_data.json()
             properties = uuiddata.get("properties", [])
             if not properties:
-                print(language.get("outUserNotSKIN").format(username=username, uuid=uuid))
+                print(Glanguage.get("outUserNotSKIN").format(username=username, uuid=uuid))
                 return None
             value = properties[0].get("value")
             system_time = datetime.now()
@@ -55,89 +97,115 @@ def Get_data(username, usernameurl, outtime, steve, alex, language):
             value_SKIN_url = value_json.get("textures", {}).get("SKIN", {}).get("url" , "")
             value_SKIN_model = value_json.get("textures", {}).get("SKIN", {}).get("metadata", {}).get("model" , "classic")
             value_CAPE_url = value_json.get("textures", {}).get("CAPE", {}).get("url", None)
-            the_other_model = f"[{value_SKIN_model}({language.get('unknown')})]"
+            the_other_model = f"[{value_SKIN_model}({Glanguage.get('unknown')})]"
             if value_SKIN_model == "classic":
                 value_SKIN_model_name = f"classic{steve}"
             elif value_SKIN_model == "slim":
                 value_SKIN_model_name = f"slim{alex}"
             else:
                 value_SKIN_model_name = f"unknown{the_other_model}"
-            if value_json.get("profileId") == uuid and value_json.get("profileName") == username:
+            log("成功: 解析了数据")
+            log("作者(sheep7176): 我靠我现在看这一长串雷霆处理代码及变量名都难绷")
+            imput_username = username
+            imput_uuid = uuid
+            get_username = value_json.get("profileName")
+            get_uuid = value_json.get("profileId")
+            if get_uuid == imput_uuid and get_username == imput_username:
+                log(f"成功: 获取了数据 username: {username}, uuid: {uuid}, value_SKIN_url: {value_SKIN_url}, value_SKIN_model_name: {value_SKIN_model_name}")
                 return username, uuid, value_SKIN_url, value_SKIN_model ,value_SKIN_model_name, value_timestamp_datetime, value_CAPE_url, system_time
             else:
-                print(language.get("systemError"))
+                print(Glanguage.get("systemError"))
+                log(f"错误: 获取的数据不匹配 输入的username：{username} 获取的username：{get_username} 输入的uuid：{uuid} 获取的uuid：{get_uuid}")
                 return None
         else:
-            print(language.get("errorUUIDNotSKIN"))
+            print(Glanguage.get("errorUUIDNotSKIN"))
             return None
     elif return_data.status_code == 404:
-        print(language.get("error404"))
+        print(Glanguage.get("error404"))
         return None
     elif return_data.status_code == 429:
-        print(language.get("error429"))
+        print(Glanguage.get("error429"))
         return None
     elif return_data.status_code == 500:
-        print(language.get("error500"))
+        print(Glanguage.get("error500"))
         return None
     elif return_data.status_code == 503:
-        print(language.get("error503"))
+        print(Glanguage.get("error503"))
         return None
     else:
-        print(language.get("errorUnknown").format(status_code=return_data.status_code))
+        print(Glanguage.get("errorUnknown").format(status_code=return_data.status_code))
         return None
 
 def Download_SKIN(value_SKIN_url, value_SKIN_model, username , outtime, language):
-    language = Get_language("Download_SKIN", language)
-    if language is None:
+    Glanguage = Get_language("Download_SKIN", language)
+    if Glanguage is None:
         return False
+    else:
+        log(f"成功: 加载语言文件: {language}.json 的 Download_SKIN部分")
     try:
+        log("尝试：下载皮肤")
         return_data = requests.get(value_SKIN_url, timeout=outtime)
         return_data.raise_for_status()
         SKIN_data = return_data.content
         if SKIN_data[:4] == b"\x89PNG":
             ext = "png"
+            log("成功: 确定皮肤为 .PNG")
         elif SKIN_data[:4] == b"GIF8":
             ext = "gif"
+            log("成功: 确定皮肤为 .GIF")
         elif SKIN_data[:3] == b"\xff\xd8\xff":
             ext = "jpg"
+            log("成功: 确定皮肤为 .JPG")
         else:
             ext = "png"
+            log("错误: 未知皮肤 默认将其保存为 .PNG")
         SKIN_name = f"{username}_{value_SKIN_model}.{ext}"
         SKIN_folder = os.path.dirname(os.path.abspath(__file__))
         SKIN_path = os.path.join(SKIN_folder, SKIN_name)
         with open(SKIN_path, "wb") as f:
             f.write(SKIN_data)
-        print(language.get("success").format(SKIN_path=SKIN_path))
+        log(f"成功: 下载了皮肤 {SKIN_name} 到 {SKIN_path}")
+        print(Glanguage.get("success").format(SKIN_path=SKIN_path))
         return True
     except requests.RequestException as e:
-        print(language.get("getError").format(e=e))
+        log(f"错误: 下载皮肤失败 输出：{e}")
+        print(Glanguage.get("getError").format(e=e))
         return False
 
 def Download_CAPE(value_CAPE_url, username , outtime, language):
-    language = Get_language("Download_CAPE", language)
-    if language is None:
+    Glanguage = Get_language("Download_CAPE", language)
+    if Glanguage is None:
         return False
+    else:
+        log(f"成功: 加载语言文件: {language}.json 的 Download_CAPE部分")
     try:
+        log("尝试：下载披风")
         return_data = requests.get(value_CAPE_url, timeout=outtime)
         return_data.raise_for_status()
         CAPE_data = return_data.content
         if CAPE_data[:4] == b"\x89PNG":
             ext = "png"
+            log("成功: 确定披风为 .PNG")
         elif CAPE_data[:4] == b"GIF8":
             ext = "gif"
+            log("成功: 确定披风为 .GIF")
         elif CAPE_data[:3] == b"\xff\xd8\xff":
             ext = "jpg"
+            log("成功: 确定披风为 .JPG")
         else:
             ext = "png"
+            log("错误: 未知披风 默认将其保存为 .PNG")
         CAPE_name = f"{username}_cape.{ext}"
         CAPE_folder = os.path.dirname(os.path.abspath(__file__))
         CAPE_path = os.path.join(CAPE_folder, CAPE_name)
         with open(CAPE_path, "wb") as f:
             f.write(CAPE_data)
-        print(language.get("success").format(CAPE_path=CAPE_path))
+        log(f"成功: 下载了披风 {CAPE_name} 到 {CAPE_path}")
+        print(Glanguage.get("success").format(CAPE_path=CAPE_path))
         return True
     except requests.RequestException as e:
-        print(language.get("getError").format(e=e))
+        log(f"错误: 下载披风失败 输出：{e}")
+        print(Glanguage.get("getError").format(e=e))
         return False
 
 def main():
@@ -145,51 +213,83 @@ def main():
         choice_language_num = input("选择语言\nSelect language\n\n1.中文(简体)\n2.English\n")
         if choice_language_num == "1":
             choice_language = "zh_cn"
+            log("成功: 选择了语言 中文(简体)")
             break
         elif choice_language_num == "2":
             choice_language = "en_us"
+            log("成功: 选择了语言 English")
             break
         else:
             print("错误：输入错误\nError: Invalid input")
-    language = Get_language("main", choice_language)
-    if language is None:
+            log(f"错误: 选择语言 {choice_language_num}")
+    Glanguage = Get_language("main", choice_language)
+    if Glanguage is None:
+        log(f"错误: 加载语言文件: {choice_language}.json 的 main部分")
         return
+    else:
+        log(f"成功: 加载语言文件: {choice_language}.json 的 main部分")
     outtime = 10
-    alex = language.get("alex")
-    steve = language.get("steve")
-    username = input(language.get("qUsername")).strip()
+    alex = Glanguage.get("alex")
+    steve = Glanguage.get("steve")
+    username = input(Glanguage.get("qUsername")).strip()
+    log(f"输入: {username}")
     usernameurl = f"https://api.mojang.com/users/profiles/minecraft/{username}"
     return_data = Get_data(username , usernameurl , outtime , steve , alex, choice_language)
     if return_data is None:
         return 
     username, uuid, value_SKIN_url, value_SKIN_model, value_SKIN_model_name, value_timestamp_datetime, value_CAPE_url, system_time = return_data
-    print(language.get("outData").format(username=username, uuid=uuid, value_SKIN_url=value_SKIN_url, value_SKIN_model_name=value_SKIN_model_name))
+    print(Glanguage.get("outData").format(username=username, uuid=uuid, value_SKIN_url=value_SKIN_url, value_SKIN_model_name=value_SKIN_model_name))
+    log(f"成功: 获取了数据并输出了 username: {username}, uuid: {uuid}, value_SKIN_url: {value_SKIN_url}, value_SKIN_model_name: {value_SKIN_model_name}")
     if value_CAPE_url:
-        print(language.get("outDataCAPE").format(value_CAPE_url=value_CAPE_url))
-    print(language.get("outTime").format(value_timestamp_datetime=value_timestamp_datetime, system_time=system_time))
-    DownloadSKIN = input(language.get("qDownloadSKIN")).strip().lower()
+        print(Glanguage.get("outDataCAPE").format(value_CAPE_url=value_CAPE_url))
+        log(f"成功: 获取了数据并输出了 value_CAPE_url: {value_CAPE_url}")
+    print(Glanguage.get("outTime").format(value_timestamp_datetime=value_timestamp_datetime, system_time=system_time))
+    log(f"成功: 获取了数据并输出了 value_timestamp_datetime: {value_timestamp_datetime}, system_time: {system_time}")
+    DownloadSKIN = input(Glanguage.get("qDownloadSKIN")).strip().lower()
+    log("选择: 询问了是否下载皮肤")
+    log(f"输入: {DownloadSKIN}")
     while DownloadSKIN not in ["y", "n"]:
-        print(language.get("inputError"))
-        DownloadSKIN = input(language.get("qDownloadSKIN")).strip().lower()
+        print(Glanguage.get("inputError"))
+        log("错误: 输入错误")
+        DownloadSKIN = input(Glanguage.get("qDownloadSKIN")).strip().lower()
+        log(f"输入: {DownloadSKIN}")
     if DownloadSKIN == "y":
+        log("选择: 选择了下载皮肤")
         FDownloadSKIN = Download_SKIN(value_SKIN_url, value_SKIN_model, username, outtime, choice_language)
         if FDownloadSKIN is False:
-            print(language.get("errorDownloadSKIN"))
+            print(Glanguage.get("errorDownloadSKIN"))
             FDownloadSKIN = Download_SKIN(value_SKIN_url, value_SKIN_model, username, outtime, choice_language)
             if FDownloadSKIN is False:
-                print(language.get("getError"))
+                print(Glanguage.get("getError"))
+    elif DownloadSKIN == "n":
+        log("选择: 选择了不下载皮肤")
     if value_CAPE_url:
-        DownloadCAPE = input(language.get("qDownloadCAPE")).strip().lower()
+        DownloadCAPE = input(Glanguage.get("qDownloadCAPE")).strip().lower()
+        log("选择: 询问了是否下载披风")
+        log(f"输入: {DownloadCAPE}")
         while DownloadCAPE not in ["y", "n"]:
-            print(language.get("inputError"))
-            DownloadCAPE = input(language.get("qDownloadCAPE")).strip().lower()
+            print(Glanguage.get("inputError"))
+            log("错误: 输入错误")
+            DownloadCAPE = input(Glanguage.get("qDownloadCAPE")).strip().lower()
+            log(f"输入: {DownloadCAPE}")
         if DownloadCAPE == "y":
+            log("选择: 选择了下载披风")
             FDownloadCAPE = Download_CAPE(value_CAPE_url, username , outtime, choice_language)
             if FDownloadCAPE is False:
-                print(language.get("errorDownloadCAPE"))
+                print(Glanguage.get("errorDownloadCAPE"))
                 FDownloadCAPE = Download_CAPE(value_CAPE_url, username , outtime, choice_language)
                 if FDownloadCAPE is False:
-                    print(language.get("getError"))  
+                    print(Glanguage.get("getError")) 
+        elif DownloadCAPE == "n":
+            log("选择: 选择了不下载披风")
+    global log_PATH_time
+    t = input(Glanguage.get("end").format(log_path=f"%Temp%{log_PATH_time}.log"))
+    log(f"结束: 程序结束 输入了 {t}")
 
 if __name__ == "__main__":
+    log("成功: 程序启动")
+    if author == "sheep7176":
+        log("作者(sheep7176): 感谢使用喵")
+    else:
+        log(f"您使用的程序作者是{author}")      #如果有人想改我的这个程序这里自己改喵
     main()
