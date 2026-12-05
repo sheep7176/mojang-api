@@ -55,6 +55,7 @@ py main.py
 - **API 速率限制**：Mojang 公开 API 有调用频率限制，请勿在短时间内高频请求，避免触发 `429 Too Many Requests`。
 - **语言文件**：请确保 `language` 文件夹与 `main.py` 处于同一层级，否则程序会提示“找不到语言文件”。
 - 日志文件会生成在`%Temp%/sheep7176/mojang-api/`文件夹下 但由于我技术不精做不到自动删除日志文件 所以请自行删除(或者帮我完善下PWP)
+- 本[README](README.md)由DeepSeek辅助编写
 
 ## 📄 许可证
 
@@ -64,4 +65,4 @@ py main.py
 
 如果这个工具帮到了你，欢迎在右上角点个 ⭐ **Star** 支持一下 AWA
 
-*注:本工具除了此[README.md](README.md)并未使用AI生成*
+*注:本工具除了使用AI生成的地方已自行标出*
