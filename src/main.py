@@ -20,6 +20,7 @@ def Get_language(section_name, language):
     except FileNotFoundError:
         print("找不到语言文件\ncan't find language file")
         log(f"错误: 找不到语言文件: {language}.json")
+        print("日志文件在\nlog file in\n %Temp%/sheep7176/mojang-api/")
         return None
     except KeyError:
         if language == "zh_cn":
