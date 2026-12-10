@@ -110,7 +110,7 @@ def Get_data(username, usernameurl, outtime, steve, alex, language):
             else:
                 value_SKIN_model_name = f"unknown{the_other_model}"
             log("成功: 解析了数据")
-            log("作者(sheep7176): 我靠我现在看这一长串雷霆处理代码及变量名都难绷")
+            log("作者(sheep7176): 我靠我现在看这我代码这一长串雷霆处理代码及变量名都难绷")
             imput_username = username
             imput_uuid = uuid
             get_username = value_json.get("profileName")
