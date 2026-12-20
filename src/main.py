@@ -32,6 +32,7 @@ def Get_language(section_name, language):
         return None
 
 temp = 0
+log_PATH = None
 log_PATH_time = None
 def log_time():
     global temp
@@ -43,12 +44,13 @@ def log_time():
     elif temp != 0:
         return log_PATH_time
     
-
 def log(message):
+    global log_PATH
     try:
         log_times = log_time()
         time = datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")[:-3]
         log_dir = os.path.expandvars(r"%Temp%/sheep7176/mojang-api")
+        log_PATH = log_dir
         os.makedirs(os.path.expandvars(log_dir), exist_ok=True)
         log_path = os.path.join(log_dir, f"{log_times}.log")
         with open(log_path, "a", encoding="utf-8") as log_file:
@@ -65,8 +67,8 @@ def Get_data(username, usernameurl, outtime, steve, alex, language):
     else:
         log(f"成功: 加载语言文件: {language}.json 的 Get_data部分")
     try:
-        return_data = requests.get(usernameurl , timeout=outtime)
         log("尝试：获取数据 UUID")
+        return_data = requests.get(usernameurl , timeout=outtime)
     except requests.RequestException as e:
         print(Glanguage.get("getError").format(e=e))
         log(f"错误: 获取数据 UUID 失败 输出：{e}")
@@ -91,6 +93,7 @@ def Get_data(username, usernameurl, outtime, steve, alex, language):
             properties = uuiddata.get("properties", [])
             if not properties:
                 print(Glanguage.get("outUserNotSKIN").format(username=username, uuid=uuid))
+                log(f"错误: 该玩家{username}没有皮肤(UUID: {uuid})")
                 return None
             value = properties[0].get("value")
             system_time = datetime.now()
@@ -110,7 +113,6 @@ def Get_data(username, usernameurl, outtime, steve, alex, language):
             else:
                 value_SKIN_model_name = f"unknown{the_other_model}"
             log("成功: 解析了数据")
-            log("作者(sheep7176): 我靠我现在看这我代码这一长串雷霆处理代码及变量名都难绷")
             imput_username = username
             imput_uuid = uuid
             get_username = value_json.get("profileName")
@@ -124,21 +126,27 @@ def Get_data(username, usernameurl, outtime, steve, alex, language):
                 return None
         else:
             print(Glanguage.get("errorUUIDNotSKIN"))
+            log(f"错误: 未查找到{uuid}的皮肤数据 请检查UUID")
             return None
     elif return_data.status_code == 404:
-        print(Glanguage.get("error404"))
+        er = input(Glanguage.get("error404"))
+        log(f"错误: 404 未找到用户 {username} 用户输入 {er}")
         return None
     elif return_data.status_code == 429:
-        print(Glanguage.get("error429"))
+        er = input(Glanguage.get("error429"))
+        log(f"错误: 429 {username}查询过于频繁 用户输入 {er}")
         return None
     elif return_data.status_code == 500:
-        print(Glanguage.get("error500"))
+        er = input(Glanguage.get("error500"))
+        log(f"错误: 500 服务器内部错误 用户输入 {er}")
         return None
     elif return_data.status_code == 503:
-        print(Glanguage.get("error503"))
+        er = input(Glanguage.get("error503"))
+        log(f"错误: 503 服务器维护中 用户输入 {er}")
         return None
     else:
-        print(Glanguage.get("errorUnknown").format(status_code=return_data.status_code))
+        er = input(Glanguage.get("errorUnknown").format(status_code=return_data.status_code))
+        log(f"错误: 未知错误码{return_data.status_code} username {username} 用户输入 {er}")
         return None
 
 def Download_SKIN(value_SKIN_url, value_SKIN_model, username , outtime, language):
@@ -165,7 +173,8 @@ def Download_SKIN(value_SKIN_url, value_SKIN_model, username , outtime, language
             ext = "png"
             log("错误: 未知皮肤 默认将其保存为 .PNG")
         SKIN_name = f"{username}_{value_SKIN_model}.{ext}"
-        SKIN_folder = os.path.dirname(os.path.abspath(__file__))
+        SKIN_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), username)
+        os.makedirs(SKIN_folder, exist_ok=True)
         SKIN_path = os.path.join(SKIN_folder, SKIN_name)
         with open(SKIN_path, "wb") as f:
             f.write(SKIN_data)
@@ -201,7 +210,8 @@ def Download_CAPE(value_CAPE_url, username , outtime, language):
             ext = "png"
             log("错误: 未知披风 默认将其保存为 .PNG")
         CAPE_name = f"{username}_cape.{ext}"
-        CAPE_folder = os.path.dirname(os.path.abspath(__file__))
+        CAPE_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), username)
+        os.makedirs(CAPE_folder, exist_ok=True)
         CAPE_path = os.path.join(CAPE_folder, CAPE_name)
         with open(CAPE_path, "wb") as f:
             f.write(CAPE_data)
@@ -287,8 +297,12 @@ def main():
                     print(Glanguage.get("getError")) 
         elif DownloadCAPE == "n":
             log("选择: 选择了不下载披风")
+    global log_PATH
     global log_PATH_time
-    t = input(Glanguage.get("end").format(log_path=f"%Temp%{log_PATH_time}.log"))
+    if log_PATH == None:
+        t = input(Glanguage.get("end").format(log_path=f"%Temp%/sheep7176/mojang-api/{log_PATH_time}.log"))
+    else:
+        t = input(Glanguage.get("end").format(log_path=f"{log_PATH}/{log_PATH_time}.log"))
     log(f"结束: 程序结束 输入了 {t}")
 
 if __name__ == "__main__":
