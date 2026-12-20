@@ -10,4 +10,3 @@ text.py
 *.zip
 test
 .vscode/
-*.iss
