@@ -2,6 +2,8 @@
 ' SPDX-License-Identifier: MIT
 ' This project is licensed under the MIT License (see LICENSE file for details).
 
+'≤ø∑÷ΩË÷˙¡ÀAI
+
 Option Explicit
 Dim fso, sh, targetDir, input1
 Dim folder, f, count
